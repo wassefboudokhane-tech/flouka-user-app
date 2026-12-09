@@ -39,11 +39,21 @@ GoRouter createRouter(FloukaState state, {String initialLocation = '/'}) {
           ),
         ],
       ),
-      GoRoute(path: '/p/:slug', builder: (_, s) => ProductScreen(slug: s.pathParameters['slug']!)),
+      GoRoute(
+        path: '/p/:slug',
+        builder: (_, s) => ProductScreen(
+          slug: s.pathParameters['slug']!,
+          creator: s.uri.queryParameters['creator'] ?? s.uri.queryParameters['ref'],
+        ),
+      ),
+      GoRoute(path: '/categorie/:slug', builder: (_, s) => CategoryScreen(slug: s.pathParameters['slug']!)),
       GoRoute(path: '/marque/:slug', builder: (_, s) => BrandScreen(slug: s.pathParameters['slug']!)),
       GoRoute(
         path: '/auth',
-        builder: (_, s) => AuthScreen(brand: s.uri.queryParameters['role'] == 'brand'),
+        builder: (_, s) => AuthScreen(
+          brand: s.uri.queryParameters['role'] == 'brand',
+          shopper: s.uri.queryParameters['role'] == 'shopper',
+        ),
       ),
       GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
       GoRoute(path: '/studio', builder: (_, __) => const StudioScreen()),

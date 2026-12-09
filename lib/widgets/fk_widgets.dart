@@ -152,11 +152,28 @@ class FkBtn extends StatelessWidget {
   }
 }
 
+/// A bundled asset, a network URL (API photos), or an empty grey tile.
+Widget fkImage(String src, {BoxFit fit = BoxFit.cover, Widget? fallback}) {
+  final empty = fallback ?? const ColoredBox(color: FkTokens.surface);
+  if (src.isEmpty) return empty;
+  if (src.startsWith('http://') || src.startsWith('https://')) {
+    return Image.network(
+      src,
+      fit: fit,
+      errorBuilder: (_, __, ___) => empty,
+      loadingBuilder: (_, child, progress) => progress == null ? child : const ColoredBox(color: FkTokens.surface),
+    );
+  }
+  return Image.asset(src, fit: fit, errorBuilder: (_, __, ___) => empty);
+}
+
 class FkPhoto extends StatelessWidget {
-  const FkPhoto(this.asset, {super.key, this.ratio = 1, this.fit = BoxFit.cover});
+  const FkPhoto(this.asset, {super.key, this.ratio = 1, this.fit = BoxFit.cover, this.fallback});
   final String asset;
   final double ratio;
   final BoxFit fit;
+  /// Shown when there is no photo (e.g. creator initials).
+  final Widget? fallback;
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +181,24 @@ class FkPhoto extends StatelessWidget {
       aspectRatio: ratio,
       child: ColoredBox(
         color: FkTokens.surface,
-        child: Image.asset(asset, fit: fit, errorBuilder: (_, __, ___) => const ColoredBox(color: FkTokens.surface)),
+        child: fkImage(asset, fit: fit, fallback: fallback),
+      ),
+    );
+  }
+}
+
+/// Flouka initials on the grey surface, used when a creator has no photo.
+class FkInitials extends StatelessWidget {
+  const FkInitials(this.text, {super.key, this.size = 72});
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: FkTokens.surface,
+      child: Center(
+        child: Text(text, style: TextStyle(fontFamily: FkTokens.serif, fontSize: size, color: FkTokens.ink)),
       ),
     );
   }
@@ -172,6 +206,7 @@ class FkPhoto extends StatelessWidget {
 
 class FkAvatar extends StatelessWidget {
   const FkAvatar({super.key, this.asset, this.letter, this.size = 40});
+  /// Asset path or URL; null or empty shows [letter].
   final String? asset;
   final String? letter;
   final double size;
@@ -182,8 +217,8 @@ class FkAvatar extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: asset != null
-            ? Image.asset(asset!, fit: BoxFit.cover)
+        child: asset != null && asset!.isNotEmpty
+            ? fkImage(asset!)
             : ColoredBox(
                 color: FkTokens.ink,
                 child: Center(
@@ -233,17 +268,26 @@ class FkProofBadge extends StatelessWidget {
 }
 
 class FkProductCard extends StatelessWidget {
-  const FkProductCard({super.key, required this.product, this.onTap});
+  const FkProductCard({super.key, required this.product, this.onTap, this.creatorHandle});
   final Product product;
   final VoidCallback? onTap;
+  /// The shop the card sits in: the product page then credits this creator.
+  final String? creatorHandle;
+
+  static String location(Product product, [String? creatorHandle]) =>
+      creatorHandle == null || creatorHandle.isEmpty
+          ? '/p/${product.slug}'
+          : '/p/${product.slug}?creator=${Uri.encodeQueryComponent(creatorHandle)}';
 
   @override
   Widget build(BuildContext context) {
     final st = context.watch<FloukaState>();
     final l = st.l;
-    final brand = DemoCatalog.brand(product.brandSlug);
+    final brandName = product.brandName.isNotEmpty
+        ? product.brandName
+        : DemoCatalog.brand(product.brandSlug)?.name(st.rtl) ?? '';
     return InkWell(
-      onTap: onTap ?? () => context.push('/p/${product.slug}'),
+      onTap: onTap ?? () => context.push(location(product, creatorHandle)),
       child: ColoredBox(
         color: FkTokens.white,
         child: Column(
@@ -269,7 +313,7 @@ class FkProductCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FkCap(brand?.name(st.rtl).toUpperCase() ?? '', color: FkTokens.muted, size: 9),
+                  FkCap(brandName.toUpperCase(), color: FkTokens.muted, size: 9),
                   const SizedBox(height: 3),
                   Text(
                     product.title(st.rtl),
@@ -290,14 +334,15 @@ class FkProductCard extends StatelessWidget {
 }
 
 class FkCollectionCard extends StatelessWidget {
-  const FkCollectionCard({super.key, required this.collection, this.onTap});
+  const FkCollectionCard({super.key, required this.collection, this.onTap, this.creatorName});
   final Collection collection;
   final VoidCallback? onTap;
+  final String? creatorName;
 
   @override
   Widget build(BuildContext context) {
     final st = context.watch<FloukaState>();
-    final creator = DemoCatalog.creator(collection.creatorHandle);
+    final name = creatorName ?? DemoCatalog.creator(collection.creatorHandle)?.name(st.rtl) ?? '';
     return InkWell(
       onTap: onTap ?? () => context.push('/shop/${collection.creatorHandle}/${collection.slug}'),
       child: Column(
@@ -320,7 +365,7 @@ class FkCollectionCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           FkSerif(collection.title(st.rtl), size: 20),
-          FkMuted('${creator?.name(st.rtl) ?? ''} • ${collection.productSlugs.length}'),
+          FkMuted('$name • ${collection.productSlugs.length}'),
         ],
       ),
     );
@@ -735,6 +780,62 @@ class FkScaffold extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// Loads [future] once and shows a spinner, an error with "retry", or [builder].
+class FkLoad<T> extends StatefulWidget {
+  const FkLoad({super.key, required this.load, required this.builder, this.empty});
+  final Future<T> Function() load;
+  final Widget Function(BuildContext context, T data) builder;
+  /// Shown when the future completes with null.
+  final Widget? empty;
+
+  @override
+  State<FkLoad<T>> createState() => _FkLoadState<T>();
+}
+
+class _FkLoadState<T> extends State<FkLoad<T>> {
+  late Future<T> _future = widget.load();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = l10nOf(context);
+    return FutureBuilder<T>(
+      future: _future,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(32),
+              child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: FkTokens.ink)),
+            ),
+          );
+        }
+        if (snap.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FkMuted(l.loadError, size: 13),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: 180,
+                    child: FkBtn(label: l.retry, outline: true, small: true, onTap: () => setState(() => _future = widget.load())),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        final data = snap.data;
+        if (data == null) return widget.empty ?? const SizedBox.shrink();
+        return widget.builder(context, data);
+      },
     );
   }
 }

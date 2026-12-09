@@ -17,7 +17,9 @@ abstract class FloukaRepository {
   Future<Map<String, int>> categoryCounts();
   Future<List<Product>> categoryProducts(String slug);
   Future<Shop?> shop(String handle);
-  Future<Product?> product(String slug);
+  /// With [creator], the product carries that creator's signed `/go` link and
+  /// promo code, so the tap is credited to them (web: `loadCreatorLinks`).
+  Future<Product?> product(String slug, {String? creator});
   Future<BrandPage?> brand(String slug);
   Future<SearchResults> search(String query);
 
@@ -124,8 +126,17 @@ class ApiRepository implements FloukaRepository {
 
   @override
   Future<Shop?> shop(String handle) async {
+    final slug = handle.trim().replaceFirst(RegExp(r'^@'), '');
+    if (slug.isEmpty || RegExp(r'^\d+$').hasMatch(slug)) return null;
     try {
-      final data = await api.get('shop/${Uri.encodeComponent(handle)}');
+      final data = await api.get('shop/${Uri.encodeComponent(slug)}');
+      if (data is Map) return FkMap.shop(data, lang());
+    } on ApiException catch (e) {
+      if (!e.isNotFound) rethrow;
+    }
+    // Same fallback as the web: a creator the shop route does not serve yet.
+    try {
+      final data = await api.get('get_creator', query: {'id': slug}, auth: false);
       return data is Map ? FkMap.shop(data, lang()) : null;
     } on ApiException catch (e) {
       if (e.isNotFound) return null;
@@ -134,16 +145,31 @@ class ApiRepository implements FloukaRepository {
   }
 
   @override
-  Future<Product?> product(String slug) async {
+  Future<Product?> product(String slug, {String? creator}) async {
     final id = int.tryParse(slug);
     if (id == null) return null;
+    Product? found;
     try {
       // A missing product answers `data: ""`, not a 404.
       final data = await api.post('get_product_details', body: {..._city, 'product_id': id});
-      return data is Map ? FkMap.product(data, lang(), await _categoryNames()) : null;
+      if (data is Map) found = FkMap.product(data, lang(), await _categoryNames());
     } on ApiException catch (e) {
       if (e.isNotFound || e.status == 422) return null;
       rethrow;
+    }
+    if (found == null || creator == null || creator.trim().isEmpty) return found;
+    // Only the creator's own hop credits them; a creator who does not list
+    // the product leaves the marketplace link in place.
+    try {
+      final picked = (await shop(creator))?.product(slug);
+      if (picked == null) return found;
+      return found.withCreatorLink(
+        redirectUrl: picked.redirectUrl,
+        promoCode: picked.promoCode,
+        promoLabel: picked.promoLabel,
+      );
+    } catch (_) {
+      return found;
     }
   }
 
@@ -402,7 +428,7 @@ class DemoRepository implements FloukaRepository {
   }
 
   @override
-  Future<Product?> product(String slug) async => DemoCatalog.product(slug);
+  Future<Product?> product(String slug, {String? creator}) async => DemoCatalog.product(slug);
 
   @override
   Future<BrandPage?> brand(String slug) async {

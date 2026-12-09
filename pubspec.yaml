@@ -29,6 +29,7 @@ dependencies:
   url_launcher: ^6.3.2
   clarity_flutter: ^1.4.1
   flutter_svg: ^2.2.0
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_lints: ^5.0.0

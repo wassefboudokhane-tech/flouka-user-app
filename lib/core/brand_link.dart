@@ -35,4 +35,14 @@ class BrandLink {
     }
     return false;
   }
+
+  /// Opens a URL exactly as given: the API's signed `/go` hops already tag the
+  /// brand link and must not be changed (their signature covers the path).
+  static Future<bool> openExact(Uri uri, {Future<void> Function(Uri uri)? launcher}) async {
+    if (launcher != null) {
+      await launcher(uri);
+      return true;
+    }
+    return launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
 }

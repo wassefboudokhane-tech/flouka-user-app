@@ -28,4 +28,16 @@ void main() {
   test('rejects unknown hosts', () {
     expect(FkDeepLink.parse(Uri.parse('https://shopmy.com/x')).kind, FkDeepLinkKind.unknown);
   });
+
+  test('website product links keep the creator to credit', () {
+    final d = FkDeepLink.parse(Uri.parse('https://flouka.app/shop/12?creator=yasmine'));
+    expect(d.kind, FkDeepLinkKind.product);
+    expect(d.location, '/p/12?creator=yasmine');
+    expect(FkDeepLink.parse(Uri.parse('https://flouka.app/shop/12')).location, '/p/12');
+  });
+
+  test('website category and vendor links', () {
+    expect(FkDeepLink.parse(Uri.parse('https://flouka.app/shop?category=bougies')).location, '/categorie/bougies');
+    expect(FkDeepLink.parse(Uri.parse('https://flouka.app/vendors/2')).location, '/marque/2');
+  });
 }

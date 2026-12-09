@@ -65,10 +65,18 @@ class FkEnv {
         define: const String.fromEnvironment('FLOUKA_CTA_VARIANT'),
       );
 
+  String get googleServerClientId => _read(
+        'GOOGLE_SERVER_CLIENT_ID',
+        define: const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID'),
+      );
+
+  String get googleIosClientId =>
+      _read('GOOGLE_IOS_CLIENT_ID', define: const String.fromEnvironment('GOOGLE_IOS_CLIENT_ID'));
+
   bool get useDemoCatalog {
     final v = _read(
       'FLOUKA_USE_DEMO_CATALOG',
-      fallback: 'true',
+      fallback: 'false',
       define: const String.fromEnvironment('FLOUKA_USE_DEMO_CATALOG'),
     ).toLowerCase();
     return v != 'false' && v != '0';

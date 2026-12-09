@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:flouka/core/l10n.dart';
 import 'package:flouka/core/tokens.dart';
+import 'package:flouka/data/api/api_client.dart';
 import 'package:flouka/state/flouka_state.dart';
 import 'package:flouka/widgets/fk_widgets.dart';
 
@@ -88,7 +89,16 @@ class DeleteAccountScreen extends StatelessWidget {
               FkBtn(
                 label: l.deleteNow,
                 onTap: () async {
-                  await st.deleteAccount();
+                  try {
+                    await st.deleteAccount();
+                  } catch (e) {
+                    // e.g. open orders: the API refuses and says why.
+                    if (context.mounted) {
+                      final msg = e is ApiException && e.message != 'Server Error' ? e.message : l.tryAgain;
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+                    }
+                    return;
+                  }
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.deleted)));
                     context.go('/');
@@ -124,13 +134,26 @@ class MenuScreen extends StatelessWidget {
               sub: st.rtl ? l.arabic : l.french,
               onTap: () => st.setLang(st.rtl ? AppLang.fr : AppLang.ar),
             ),
-            FkListRow(title: l.createShop, onTap: () => context.push('/auth')),
+            if (st.signedIn && st.creator != null)
+              FkListRow(title: l.myShop, onTap: () => context.go('/studio'))
+            else
+              FkListRow(title: l.createShop, onTap: () => context.push(st.signedIn ? '/onboarding' : '/auth')),
+            if (!st.signedIn) FkListRow(title: l.signInCta, onTap: () => context.push('/auth?role=shopper')),
             FkListRow(title: l.iAmBrand, onTap: () => context.push('/auth?role=brand')),
             FkListRow(title: l.howItWorks, onTap: () => context.push('/legal/how')),
             FkListRow(title: l.privacy, onTap: () => context.push('/legal/privacy')),
             FkListRow(title: l.terms, onTap: () => context.push('/legal/terms')),
             FkListRow(title: l.consentTitle, onTap: () => context.go('/consent')),
-            if (st.signedIn) FkListRow(title: l.deleteAccount, onTap: () => context.push('/account/delete')),
+            if (st.signedIn) ...[
+              FkListRow(
+                title: l.logout,
+                onTap: () async {
+                  await st.signOut();
+                  if (context.mounted) context.go('/');
+                },
+              ),
+              FkListRow(title: l.deleteAccount, onTap: () => context.push('/account/delete')),
+            ],
           ],
         ),
       ),

@@ -37,7 +37,25 @@ flutter test
 flutter run
 ```
 
-Le catalogue démo (Nour Démo, Maison Démo, photos générées) s’affiche sans API. OTP : n’importe quel code à 6 chiffres. Google / Apple : si le SDK n’est pas configuré, l’app continue en session démo.
+L’app lit l’API Laravel (`FLOUKA_API_BASE`, `https://api.flouka.app` par défaut dans `.env.example`). Sans `FLOUKA_API_BASE`, ou avec `FLOUKA_USE_DEMO_CATALOG=true`, elle sert le catalogue démo (Nour Démo, Maison Démo) et une connexion simulée : c’est ce qu’utilisent les tests.
+
+## API (parité avec le site)
+
+| Écran | Endpoints |
+|---|---|
+| Accueil | `get_creators`, `get_stores`, `get_products`, `get_categories` (tuiles catégories et « Bientôt » comme le site) |
+| Boutique créateur, collection | `shop/{handle}` (repli `get_creator`) |
+| Fiche produit | `get_product_details` ; ouverte depuis une boutique (`?creator=`), elle prend le lien `/go` signé **du créateur** et son code promo, sinon le créateur n’est pas crédité |
+| Marque | `get_store_details` |
+| Recherche | `get_products?search=` + filtre local créateurs / marques |
+| Sortie vers la marque | lien `/go` signé ouvert tel quel (il compte le clic) ; sinon `track_click` (`source=app`) puis lien UTM |
+| Connexion | `user/social_login` (Google, Apple sur iOS), `user/send_email_code` + `user/check_email_code`, `refresh_token`, `user/get_profile`, `user/logout`, `user/delete_account` |
+| Espace créateur | `apply_as_creator`, `check_creator_handle`, `get_my_creator_profile`, `get_my_selection`, `remove_from_selection`, `reorder_selection`, `get_creator_dashboard`, `resolve_product_url`, `add_product_from_url`, `update_my_creator_avatar` |
+| Favoris, abonnements | `user/get_favorite_products`, `user/update_favorite`, `user/update_follow` |
+
+Liens `https://flouka.app/shop/{id}?creator=x` (produit), `/shop?category=x` et `/vendors/{id}` ouvrent le bon écran.
+
+Google : l’API n’accepte que les jetons dont l’audience est le client OAuth web (`GOOGLE_CLIENT_IDS` côté API). L’app demande donc son jeton pour `GOOGLE_SERVER_CLIENT_ID`. Il faut aussi les clients OAuth Android (SHA-1 du certificat de signature) et iOS (`GOOGLE_IOS_CLIENT_ID`, schéma d’URL inversé dans `Info.plist`) dans la console Google Cloud.
 
 ## Clés (placeholders seulement)
 

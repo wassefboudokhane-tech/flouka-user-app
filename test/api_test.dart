@@ -148,6 +148,39 @@ void main() {
       expect(await api.repo().shop('nobody'), isNull);
     });
 
+    test('opened from a creator, the product carries that creator\'s signed link (commission)', () async {
+      final api = FakeApi();
+      final shopRaw = jsonDecode(fixture('shop'))['data'] as Map;
+      final handle = shopRaw['handle'] as String;
+      final listed = (shopRaw['products'] as List).first as Map;
+      api.routes['get_product_details'] = (_) {
+        final d = jsonDecode(fixture('get_product_details')) as Map;
+        (d['data'] as Map)
+          ..['id'] = listed['id']
+          ..['redirect_url'] = 'https://api.flouka.app/go/flouka/${listed['id']}/marketplace';
+        return ok(jsonEncode(d));
+      };
+      final repo = api.repo();
+      final plain = await repo.product('${listed['id']}');
+      expect(plain!.redirectUrl.toString(), contains('/go/flouka/'));
+      final credited = await repo.product('${listed['id']}', creator: handle);
+      expect(credited!.redirectUrl.toString(), listed['redirect_url']);
+      expect(credited.redirectUrl.toString(), contains('/go/$handle/'));
+    });
+
+    test('a creator who does not list the product leaves the marketplace link', () async {
+      final api = FakeApi();
+      api.routes['get_product_details'] = (_) {
+        final d = jsonDecode(fixture('get_product_details')) as Map;
+        (d['data'] as Map)
+          ..['id'] = 987654
+          ..['redirect_url'] = 'https://api.flouka.app/go/flouka/987654/marketplace';
+        return ok(jsonEncode(d));
+      };
+      final p = await api.repo().product('987654', creator: 'yasmine');
+      expect(p!.redirectUrl.toString(), contains('/go/flouka/987654/'));
+    });
+
     test('a product with a signed link is never logged twice', () async {
       final api = FakeApi();
       final repo = api.repo();

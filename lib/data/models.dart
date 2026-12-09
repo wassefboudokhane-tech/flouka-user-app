@@ -141,6 +141,33 @@ class Product {
   String title(bool ar) => ar ? titleAr : titleFr;
   String note(bool ar) => ar ? noteAr : noteFr;
   String desc(bool ar) => ar ? descAr : descFr;
+
+  /// The same product, sent to the brand through a creator's signed link.
+  Product withCreatorLink({Uri? redirectUrl, String promoCode = '', String promoLabel = ''}) => Product(
+        slug: slug,
+        titleFr: titleFr,
+        titleAr: titleAr,
+        image: image,
+        brandSlug: brandSlug,
+        priceDt: priceDt,
+        sourceUrl: sourceUrl,
+        noteFr: noteFr,
+        noteAr: noteAr,
+        descFr: descFr,
+        descAr: descAr,
+        recoCount: recoCount,
+        available: available || redirectUrl != null,
+        gift: gift,
+        id: id,
+        brandName: brandName,
+        redirectUrl: redirectUrl ?? this.redirectUrl,
+        linkDead: linkDead,
+        promoCode: promoCode.isNotEmpty ? promoCode : this.promoCode,
+        promoLabel: promoLabel.isNotEmpty ? promoLabel : this.promoLabel,
+        collectionSlug: collectionSlug,
+        favorite: favorite,
+        categoryName: categoryName,
+      );
 }
 
 class Collection {

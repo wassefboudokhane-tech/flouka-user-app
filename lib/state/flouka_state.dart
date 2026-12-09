@@ -3,8 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flouka/core/analytics.dart';
 import 'package:flouka/core/env.dart';
 import 'package:flouka/core/l10n.dart';
+import 'package:flouka/data/api/api_client.dart';
 import 'package:flouka/data/catalog.dart';
+import 'package:flouka/data/creator_models.dart';
 import 'package:flouka/data/models.dart';
+import 'package:flouka/data/repository.dart';
 
 enum ConsentChoice { unknown, accepted, refused }
 
@@ -13,18 +16,35 @@ class FloukaState extends ChangeNotifier {
     SharedPreferences? prefs,
     FkAnalytics? analytics,
     FkEnv? env,
+    FloukaRepository? repository,
   })  : _prefs = prefs,
         analytics = analytics ?? FkAnalytics(),
-        env = env ?? FkEnv.instance;
+        env = env ?? FkEnv.instance {
+    repo = repository ?? _defaultRepository();
+  }
 
   SharedPreferences? _prefs;
   final FkAnalytics analytics;
   final FkEnv env;
+  late final FloukaRepository repo;
+
+  /// Live API when FLOUKA_API_BASE is set, the demo catalog otherwise.
+  FloukaRepository _defaultRepository() {
+    if (env.apiBase.isEmpty || env.useDemoCatalog) return DemoRepository();
+    return ApiRepository(
+      ApiClient(base: env.apiBase, tokens: PrefsTokenStore(), lang: () => l.code),
+      lang: () => l.code,
+    );
+  }
 
   AppLang lang = AppLang.fr;
   ConsentChoice consent = ConsentChoice.unknown;
   Session? session;
+  /// The signed-in creator's profile, when they have applied.
+  CreatorProfile? creator;
   final Set<String> favorites = {};
+  /// Favorite products as the API sent them (live mode).
+  final Map<String, Product> _favoriteItems = {};
   final Set<String> following = {};
   final List<String> hiddenSections = [];
   double brandCommission = 10;
@@ -36,6 +56,7 @@ class FloukaState extends ChangeNotifier {
   bool get rtl => lang == AppLang.ar;
   bool get analyticsAllowed => consent == ConsentChoice.accepted;
   bool get signedIn => session != null;
+  bool get live => repo.isLive;
 
   Future<void> hydrate() async {
     _prefs ??= await SharedPreferences.getInstance();
@@ -70,6 +91,24 @@ class FloukaState extends ChangeNotifier {
       );
     }
     notifyListeners();
+    if (live && session != null) await refreshAccount();
+  }
+
+  /// Checks the stored token with the API and reloads what depends on it.
+  /// An expired session signs out; being offline keeps the local session.
+  Future<void> refreshAccount() async {
+    try {
+      final user = await repo.profile();
+      if (user == null) {
+        await _clearSession();
+        return;
+      }
+      creator = await repo.myCreatorProfile();
+      await _syncFavorites();
+      notifyListeners();
+    } catch (_) {
+      // Offline: try again on the next launch.
+    }
   }
 
   Future<void> setLang(AppLang value) async {
@@ -88,26 +127,69 @@ class FloukaState extends ChangeNotifier {
     }
   }
 
-  Future<void> toggleFavorite(String productSlug) async {
-    if (favorites.contains(productSlug)) {
-      favorites.remove(productSlug);
-    } else {
+  bool isFavorite(Product p) => favorites.contains(p.slug);
+
+  /// Saved on the account when signed in to the API, on the phone otherwise.
+  Future<void> toggleFavorite(String productSlug, {Product? product}) async {
+    final adding = !favorites.contains(productSlug);
+    if (adding) {
       favorites.add(productSlug);
+      if (product != null) _favoriteItems[productSlug] = product;
+    } else {
+      favorites.remove(productSlug);
+      _favoriteItems.remove(productSlug);
     }
     await _prefs?.setStringList('favorites', favorites.toList());
     notifyListeners();
+    if (live && signedIn && product != null) {
+      try {
+        await repo.toggleFavorite(product);
+      } catch (_) {
+        // Undo so the heart shows what the account really holds.
+        if (adding) {
+          favorites.remove(productSlug);
+          _favoriteItems.remove(productSlug);
+        } else {
+          favorites.add(productSlug);
+          _favoriteItems[productSlug] = product;
+        }
+        await _prefs?.setStringList('favorites', favorites.toList());
+        notifyListeners();
+      }
+    }
   }
 
-  Future<void> toggleFollow(String handle) async {
-    if (following.contains(handle)) {
-      following.remove(handle);
-    } else {
+  Future<void> _syncFavorites() async {
+    if (!live || !signedIn) return;
+    final items = await repo.favorites();
+    favorites
+      ..clear()
+      ..addAll(items.map((p) => p.slug));
+    _favoriteItems
+      ..clear()
+      ..addEntries(items.map((p) => MapEntry(p.slug, p)));
+    await _prefs?.setStringList('favorites', favorites.toList());
+  }
+
+  Future<void> toggleFollow(String handle, {Creator? creator}) async {
+    final adding = !following.contains(handle);
+    if (adding) {
       following.add(handle);
+    } else {
+      following.remove(handle);
     }
     await _prefs?.setStringList('following', following.toList());
     notifyListeners();
+    if (live && signedIn && creator != null) {
+      try {
+        await repo.toggleFollow(creator);
+      } catch (_) {}
+    }
   }
 
+  // ---- Sign-in ----------------------------------------------------------------
+
+  /// Demo sign-in (no API). Live sign-ins go through [signedInWith].
   Future<void> signIn({
     required AccountRole role,
     String name = 'Nour Démo',
@@ -130,16 +212,47 @@ class FloukaState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// After Google, Apple or an e-mail code: the token is already stored by the repository.
+  Future<void> signedInWith(AccountUser user, String provider) async {
+    session = Session(
+      id: '${user.id}',
+      role: pendingRole,
+      displayName: user.name,
+      email: user.email,
+      provider: provider,
+    );
+    await _saveSession();
+    await analytics.event('inscription_etape', {'step': 'done', 'role': pendingRole.name, 'provider': provider});
+    if (live) {
+      try {
+        creator = await repo.myCreatorProfile();
+        await _syncFavorites();
+      } catch (_) {}
+    }
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
+    if (live) await repo.signOut();
+    await _clearSession();
+  }
+
+  Future<void> _clearSession() async {
     session = null;
+    creator = null;
+    _favoriteItems.clear();
     await _prefs?.remove('session_id');
     notifyListeners();
   }
 
-  /// Apple guideline 5.1.1(v) — in-app account deletion.
+  /// Apple guideline 5.1.1(v) — in-app account deletion. Live accounts are
+  /// deleted on the server first; an error (e.g. open orders) is rethrown.
   Future<void> deleteAccount() async {
+    if (live && signedIn) await repo.deleteAccount();
     session = null;
+    creator = null;
     favorites.clear();
+    _favoriteItems.clear();
     following.clear();
     await _prefs?.remove('session_id');
     await _prefs?.remove('session_role');
@@ -166,8 +279,32 @@ class FloukaState extends ChangeNotifier {
     await _prefs?.setString('session_provider', s.provider);
   }
 
-  List<Product> get favoriteProducts =>
-      favorites.map(DemoCatalog.product).whereType<Product>().toList();
+  // ---- Creator space ------------------------------------------------------------
+
+  Future<CreatorProfile> applyAsCreator({required String handle, String? instagram, String? tiktok}) async {
+    final profile = await repo.applyAsCreator(
+      handle: handle,
+      name: session?.displayName.isNotEmpty == true ? session!.displayName : null,
+      instagram: instagram,
+      tiktok: tiktok,
+    );
+    creator = profile;
+    await analytics.event('boutique_creee', {'status': profile.status});
+    notifyListeners();
+    return profile;
+  }
+
+  void setCreator(CreatorProfile profile) {
+    creator = profile;
+    notifyListeners();
+  }
+
+  /// The handle of the signed-in creator's public shop.
+  String get myHandle => creator?.handle ?? session?.handle ?? '';
+
+  List<Product> get favoriteProducts => live
+      ? [for (final s in favorites) ?_favoriteItems[s]]
+      : favorites.map(DemoCatalog.product).whereType<Product>().toList();
 
   List<Collection> get giftCollections =>
       DemoCatalog.collections.where((c) => c.slug == 'a-offrir' || c.titleFr.toLowerCase().contains('offrir')).toList();

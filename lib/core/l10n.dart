@@ -220,4 +220,131 @@ class L10n {
   String get gifts => isAr ? 'للهدية' : 'À offrir';
   String get settings => isAr ? 'الإعدادات' : 'Réglages';
   String get account => isAr ? 'الحساب' : 'Compte';
+
+
+  // ---- Live API (texts shared with the website) -------------------------------
+  String _t(String fr, String ar) => isAr ? ar : fr;
+
+  String get loadError => _t('Impossible de charger pour le moment.', 'تعذّر التحميل حالياً.');
+  String get retry => _t('RÉESSAYER', 'حاول مرة أخرى');
+
+  // Home categories
+  String get shopBy => _t('Shopper par', 'تسوّق حسب');
+  String get categoryTitle => _t('Catégorie', 'الفئة');
+  String get categoryText => _t('Le meilleur de chaque univers, choisi avec soin.', 'الأفضل في كل عالم، باختيار دقيق.');
+  String get shopKicker => _t('Shopper', 'تسوّق');
+  String get comingSoon => _t('Bientôt', 'قريبًا');
+  String get brandsTitle => _t('Marques', 'العلامات');
+
+  // Sign-in
+  String get loginHintNoPassword =>
+      _t('Sans mot de passe : Google, Apple ou un code reçu par e-mail.', 'بدون كلمة سرّ: Google أو Apple أو رمز يصلك على بريدك.');
+  String get emailLabel => _t('E-mail', 'البريد الإلكتروني');
+  String get sendEmailCode => _t('RECEVOIR UN CODE PAR E-MAIL', 'استلام رمز على البريد');
+  String get codeSentTo => _t('Code à 6 chiffres envoyé à', 'أرسلنا رمزاً من 6 أرقام إلى');
+  String get codeExpiry =>
+      _t('Valable 10 minutes. Rien reçu ? Regarde dans les spams.', 'صالح لمدة 10 دقائق. لم يصلك؟ تحقّق من الرسائل غير المرغوب فيها.');
+  String get changeEmail => _t("Changer d'e-mail", 'تغيير البريد');
+  String get resendCode => _t('Renvoyer le code', 'إعادة إرسال الرمز');
+  String get emailInvalid => _t('Adresse e-mail invalide', 'بريد إلكتروني غير صالح');
+  String get wrongCode => _t('Code incorrect', 'رمز غير صحيح');
+  String get otpSendFailed => _t("Échec de l'envoi du code", 'فشل إرسال الرمز');
+  String get googleLoginFailed => _t('Échec de la connexion Google', 'فشل تسجيل الدخول عبر Google');
+  String get appleLoginFailed => _t('Échec de la connexion Apple', 'فشل تسجيل الدخول عبر Apple');
+  String get authUnavailable =>
+      _t('Connexion indisponible pour le moment, réessaie dans un instant.', 'الدخول غير متاح حالياً، حاول بعد قليل.');
+  String get loginRequired => _t('Connexion requise', 'يلزم تسجيل الدخول');
+  String get signInCta => _t('SE CONNECTER', 'تسجيل الدخول');
+
+  // Product and brand
+  String get linkUnavailable => _t('Lien indisponible', 'الرابط غير متاح');
+  String get promoCode => _t('Code promo', 'كود التخفيض');
+  String get codesPromo => _t('Codes promo', 'أكواد الخصم');
+  String get promoHint => _t('À saisir au paiement sur le site de la marque.', 'استعمله عند الدفع على موقع العلامة.');
+
+  // Creator space (creator-space-i18n on the web)
+  String get applyKicker => _t('Créer', 'أنشئ');
+  String get applyTitle => _t('Ta boutique,', 'متجرك،');
+  String get applyTitleEm => _t('en 30 secondes', 'في 30 ثانية');
+  String get handleLabel => _t('Identifiant', 'المعرّف');
+  String get handleHelp => _t('/shop/ton.identifiant', '‎/shop/identifiant');
+  String get handleAvailable => _t('Disponible.', 'متاح.');
+  String get handleTaken => _t('Déjà pris.', 'مستخدم.');
+  String get handleInvalid => _t('Lettres, chiffres, point ou tiret. 2 à 40.', 'أحرف أو أرقام أو نقطة. 2 إلى 40.');
+  String get socialLabel => _t('Instagram ou TikTok', 'إنستغرام أو تيك توك');
+  String get socialHelp => _t('Lien ou @.', 'رابط أو @.');
+  String get socialInstagram => _t('Instagram', 'إنستغرام');
+  String get socialTiktok => _t('TikTok', 'تيك توك');
+  String get socialRequired => _t('Ajoute Instagram ou TikTok.', 'أضف إنستغرام أو تيك توك.');
+  String get socialInvalid => _t('Identifiant invalide.', 'معرّف غير صالح.');
+  String get applyCta => _t('CRÉER MA BOUTIQUE', 'أنشئ متجري');
+  String get applySending => _t('Création…', 'جارٍ الإنشاء…');
+  String get tryAgain => _t('Réessaie.', 'حاول مرة أخرى.');
+  String get pendingTitle => _t('En revue', 'قيد المراجعة');
+  String get pendingText => _t('On vérifie ta boutique.', 'نراجع متجرك.');
+  String get blockedText =>
+      _t('Boutique refusée ou suspendue. Contacte le support.', 'المتجر مرفوض أو موقوف. تواصل مع الدعم.');
+  String get firstProducts => _t('Ajoute tes premiers produits', 'أضف منتجاتك الأولى');
+  String get emptySelection => _t('Pas encore de produit.', 'لا يوجد منتج بعد.');
+  String get remove => _t('Retirer', 'إزالة');
+  String get moveUp => _t('Monter', 'إلى الأعلى');
+  String get moveDown => _t('Descendre', 'إلى الأسفل');
+  String get pickPending => _t('En attente de la marque', 'في انتظار العلامة');
+  String get pickApproved => _t('Validé par la marque', 'معتمد من العلامة');
+  String get pickRejected => _t('Refusé par la marque : retiré de votre page', 'رفضته العلامة: أزيل من صفحتك');
+  String get days7 => _t('7 jours', '7 أيام');
+  String get days30 => _t('30 jours', '30 يوماً');
+  String get days90 => _t('90 jours', '90 يوماً');
+  String get visits => _t('Visites', 'الزيارات');
+  String get ordersLabel => _t('Commandes', 'الطلبات');
+  String get earnedLabel => _t('Acquis', 'مكتسب');
+  String get pendingMoney => _t('En attente', 'قيد الانتظار');
+  String get topProducts => _t('Produits les plus visités', 'أكثر المنتجات زيارة');
+  String get noClicks => _t('Pas encore de visite. Partagez un lien de votre sélection pour commencer.',
+      'لا توجد زيارات بعد. شارك رابطاً من اختياراتك للبدء.');
+  String get changePhotoHint => _t('JPG, PNG ou WebP, 5 Mo maximum.', 'JPG أو PNG أو WebP، بحد أقصى 5 ميغابايت.');
+  String get changePhotoSize => _t('La photo doit faire moins de 5 Mo.', 'يجب أن يكون حجم الصورة أقل من 5 ميغابايت.');
+  String get changePhotoError => _t("La photo n'a pas pu être enregistrée.", 'تعذر حفظ الصورة.');
+
+  // Paste a product link
+  String get pasteKicker => _t('Un lien, un produit', 'رابط واحد، منتج واحد');
+  String get pasteTitle => _t("Colle le lien d'un produit", 'الصق رابط منتج');
+  String get pasteHelp => _t(
+      'Ouvre le produit sur le site de la marque, copie son adresse, colle-la ici. On crée ton lien suivi.',
+      'افتح المنتج على موقع العلامة، انسخ عنوانه والصقه هنا. ننشئ لك رابطك المتتبَّع.');
+  String get pasteLabel => _t('Lien du produit', 'رابط المنتج');
+  String get pasteButton => _t('CRÉER MON LIEN', 'أنشئ رابطي');
+  String get pasteReading => _t('Lecture de la page…', 'جارٍ قراءة الصفحة…');
+  String get pasteInvalid =>
+      _t("Ce lien n'est pas valide. Colle l'adresse complète du produit.", 'هذا الرابط غير صالح. الصق العنوان الكامل للمنتج.');
+  String get pasteNotPartner => _t("Cette marque n'est pas encore sur Flouka.", 'هذه العلامة ليست على فلوكا بعد.');
+  String get pasteNotProduct => _t(
+      'Ce lien ne mène pas à une fiche produit. Ouvre le produit chez la marque, puis copie son adresse.',
+      'هذا الرابط لا يقود إلى صفحة منتج. افتح المنتج على موقع العلامة ثم انسخ عنوانه.');
+  String get pasteFetchFailed => _t("On n'arrive pas à lire cette page pour l'instant. Réessaie dans un instant.",
+      'لا يمكن قراءة هذه الصفحة الآن. حاول مرة أخرى بعد قليل.');
+  String get pasteLimit => _t("Tu as atteint la limite de produits créés par lien aujourd'hui. Réessaie demain.",
+      'وصلت إلى حد المنتجات المنشأة من الروابط اليوم. حاول غداً.');
+  String get pasteExpired => _t("L'aperçu a expiré. Colle de nouveau le lien.", 'انتهت صلاحية المعاينة. الصق الرابط من جديد.');
+  String get pasteRejected => _t('La marque a refusé ce produit pour ta boutique.', 'رفضت العلامة هذا المنتج لمتجرك.');
+  String get pasteFull => _t('Ta sélection est pleine.', 'قائمتك ممتلئة.');
+  String get pasteGeneric => _t('Une erreur est survenue. Réessaie.', 'حدث خطأ. حاول مرة أخرى.');
+  String get pasteTooMany => _t("Trop d'essais. Attends une minute.", 'محاولات كثيرة. انتظر دقيقة.');
+  String get pastePreviewTitle => _t('Vérifie ton produit', 'تحقق من منتجك');
+  String get pasteNoPrice => _t('Prix chez la marque', 'السعر عند العلامة');
+  String get pasteNameLabel => _t('Nom du produit', 'اسم المنتج');
+  String get pasteNameLocked => _t('Ce produit est déjà dans le catalogue Flouka.', 'هذا المنتج موجود في كتالوج فلوكا.');
+  String get pastePhotoChange => _t('Changer la photo', 'تغيير الصورة');
+  String get pasteInstant =>
+      _t("Ton lien est actif tout de suite. La marque n'a rien à valider.", 'رابطك يعمل فوراً. لا شيء ينتظر موافقة العلامة.');
+  String get pasteAlready => _t('Ce produit est déjà dans ta boutique.', 'هذا المنتج موجود في متجرك.');
+  String get pasteConfirm => _t('AJOUTER À MA BOUTIQUE', 'أضِف إلى متجري');
+  String get pasteAdding => _t('Ajout…', 'جارٍ الإضافة…');
+  String get pasteReadyTitle => _t('Ton lien est prêt', 'رابطك جاهز');
+  String get pasteReadyShop => _t('Le produit est dans ta boutique.', 'المنتج في متجرك.');
+  String get pasteReadyPending =>
+      _t('Ton lien marchera dès que ta boutique sera validée.', 'سيعمل رابطك فور قبول متجرك.');
+  String get pasteYourLink => _t('Ton lien suivi', 'رابطك المتتبَّع');
+  String get pasteAnother => _t('Coller un autre lien', 'الصق رابطاً آخر');
+  String get pasteDone => _t('Terminé', 'تم');
 }
