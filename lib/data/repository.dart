@@ -184,7 +184,8 @@ class ApiRepository implements FloukaRepository {
       final products = await _allProducts();
       return BrandPage(brand: brand, products: products.where((p) => p.brandSlug == brand.slug).toList());
     } on ApiException catch (e) {
-      if (e.isNotFound) return null;
+      // An unknown store fails validation (422), it is not a 404.
+      if (e.isNotFound || e.status == 422) return null;
       rethrow;
     }
   }
