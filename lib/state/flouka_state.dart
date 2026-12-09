@@ -4,6 +4,7 @@ import 'package:flouka/core/analytics.dart';
 import 'package:flouka/core/env.dart';
 import 'package:flouka/core/l10n.dart';
 import 'package:flouka/data/api/api_client.dart';
+import 'package:flouka/data/brand_repository.dart';
 import 'package:flouka/data/catalog.dart';
 import 'package:flouka/data/creator_models.dart';
 import 'package:flouka/data/models.dart';
@@ -17,16 +18,32 @@ class FloukaState extends ChangeNotifier {
     FkAnalytics? analytics,
     FkEnv? env,
     FloukaRepository? repository,
+    BrandRepository? brandRepository,
   })  : _prefs = prefs,
         analytics = analytics ?? FkAnalytics(),
         env = env ?? FkEnv.instance {
     repo = repository ?? _defaultRepository();
+    brandRepo = brandRepository ??
+        (repo.isLive
+            ? ApiBrandRepository(
+                ApiClient(
+                  base: this.env.apiBase,
+                  tokens: const PrefsTokenStore('flouka_vendor_token'),
+                  lang: () => l.code,
+                  refreshable: false,
+                ),
+                lang: () => l.code,
+              )
+            : DemoBrandRepository());
   }
 
   SharedPreferences? _prefs;
   final FkAnalytics analytics;
   final FkEnv env;
   late final FloukaRepository repo;
+  /// The brand space: a vendor account, separate from [session].
+  late final BrandRepository brandRepo;
+  bool brandSignedIn = false;
 
   /// Live API when FLOUKA_API_BASE is set, the demo catalog otherwise.
   FloukaRepository _defaultRepository() {
@@ -90,8 +107,35 @@ class FloukaState extends ChangeNotifier {
         provider: _prefs!.getString('session_provider') ?? 'demo',
       );
     }
+    brandSignedIn = await brandRepo.signedIn;
     notifyListeners();
     if (live && session != null) await refreshAccount();
+  }
+
+  /// After a brand sign-in, sign-up or e-mail code.
+  Future<void> brandSignedInNow() async {
+    brandSignedIn = await brandRepo.signedIn;
+    await analytics.event('marque_connectee');
+    notifyListeners();
+  }
+
+  /// Runs a brand call; an expired vendor session signs the brand out.
+  Future<T> brandCall<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on ApiException catch (e) {
+      if (e.isUnauthorized) {
+        brandSignedIn = false;
+        notifyListeners();
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> brandSignOut() async {
+    await brandRepo.signOut();
+    brandSignedIn = false;
+    notifyListeners();
   }
 
   /// Checks the stored token with the API and reloads what depends on it.

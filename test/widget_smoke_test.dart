@@ -5,6 +5,7 @@ import 'package:flouka/app.dart';
 import 'package:flouka/core/analytics.dart';
 import 'package:flouka/core/l10n.dart';
 import 'package:flouka/router.dart';
+import 'package:flouka/screens/brand_screens.dart';
 import 'package:flouka/screens/public_screens.dart';
 import 'package:flouka/state/flouka_state.dart';
 
@@ -64,5 +65,20 @@ void main() {
     expect(find.textContaining('أنشئ متجري'), findsOneWidget);
     final dirs = tester.widgetList<Directionality>(find.byType(Directionality));
     expect(dirs.any((d) => d.textDirection == TextDirection.rtl), isTrue);
+  });
+
+  testWidgets('the brand space asks for the brand account, then shows the shop', (tester) async {
+    final a = await app();
+    await tester.pumpWidget(a);
+    a.router.go('/marque-studio');
+    await tester.pumpAndSettle();
+    expect(find.byType(BrandAuthScreen), findsOneWidget);
+    expect(find.text('Se connecter avec un code par e-mail'), findsOneWidget);
+
+    await a.state.brandRepo.login('29990001', 'secret123');
+    await a.state.brandSignedInNow();
+    await tester.pumpAndSettle();
+    expect(find.byType(BrandAuthScreen), findsNothing);
+    expect(find.text('Maison Démo'), findsWidgets);
   });
 }

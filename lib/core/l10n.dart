@@ -347,4 +347,81 @@ class L10n {
   String get pasteYourLink => _t('Ton lien suivi', 'رابطك المتتبَّع');
   String get pasteAnother => _t('Coller un autre lien', 'الصق رابطاً آخر');
   String get pasteDone => _t('Terminé', 'تم');
+
+
+  // ---- Brand space (vendor-brand-i18n and collab-i18n on the web) ---------------
+  String get bIntro => _t('Gérez votre boutique et vos produits. Chaque produit renvoie vers votre site, avec un lien suivi.',
+      'أدر متجرك ومنتجاتك. كل منتج يوجّه إلى موقعك عبر رابط متتبَّع.');
+  String get bTabShop => _t('Boutique', 'المتجر');
+  String get bTabProducts => _t('Produits', 'المنتجات');
+  String get bTabCreators => _t('Créateurs', 'صناع المحتوى');
+  String get bPhone => _t('Téléphone', 'الهاتف');
+  String get bPassword => _t('Mot de passe', 'كلمة المرور');
+  String get bSignIn => _t('SE CONNECTER', 'تسجيل الدخول');
+  String get bSignOut => _t('Se déconnecter', 'تسجيل الخروج');
+  String get bSignInFailed => _t('Téléphone ou mot de passe incorrect.', 'الهاتف أو كلمة المرور غير صحيحة.');
+  String get bNoAccount => _t('Pas encore de compte ?', 'ليس لديك حساب بعد؟');
+  String get bCreateBrandAccount => _t('Créer un compte marque', 'إنشاء حساب علامة');
+  String get bHaveAccount => _t('Déjà un compte ?', 'لديك حساب؟');
+  String get bCodeLogin => _t('Se connecter avec un code par e-mail', 'الدخول برمز عبر البريد الإلكتروني');
+  String get bRegisterIntro => _t('Gratuit. Votre marque apparaît sur Flouka après une vérification par notre équipe.',
+      'مجاني. تظهر علامتك على Flouka بعد مراجعة فريقنا.');
+  String get bBrandName => _t('Nom de la marque', 'اسم العلامة');
+  String get bEmail => _t('E-mail (pour recevoir vos codes de connexion)', 'البريد الإلكتروني (لاستلام رموز الدخول)');
+  String get bWebsite => _t('Site web de la marque', 'موقع العلامة');
+  String get bWebsiteHelp => _t('Vos produits renverront vers ce site. Adresse en http:// ou https://.',
+      'ستوجّه منتجاتك إلى هذا الموقع. عنوان يبدأ بـ http:// أو https://.');
+  String get bPasswordHelp => _t('8 caractères minimum.', '8 أحرف على الأقل.');
+  String get bPasswordConfirm => _t('Confirmer le mot de passe', 'تأكيد كلمة المرور');
+  String get bPasswordMismatch => _t('Les deux mots de passe ne correspondent pas.', 'كلمتا المرور غير متطابقتين.');
+  String get bPasswordShort => _t('Le mot de passe doit contenir au moins 8 caractères.', 'يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل.');
+  String get bCreateAccount => _t('CRÉER MON COMPTE', 'إنشاء حسابي');
+  String get bAccountBlocked => _t("Ce compte est bloqué. Contactez l'équipe Flouka.", 'هذا الحساب محظور. تواصل مع فريق Flouka.');
+  String get bPendingReview => _t(
+      "Votre marque est en cours de validation par l'équipe Flouka : elle n'est pas encore visible sur le site.",
+      'علامتك قيد المراجعة من فريق Flouka: ليست ظاهرة على الموقع بعد.');
+  String get bCodeTitle => _t('Connexion par e-mail', 'الدخول عبر البريد الإلكتروني');
+  String get bSendCode => _t('RECEVOIR UN CODE PAR E-MAIL', 'استلام رمز عبر البريد الإلكتروني');
+  String get bCode => _t('Code à 6 chiffres reçu par e-mail', 'الرمز المكوّن من 6 أرقام المستلم عبر البريد');
+  String get bValidate => _t('VALIDER', 'تأكيد');
+  String get bMailUnavailable => _t(
+      "L'envoi d'e-mails n'est pas encore activé. Connectez-vous avec votre mot de passe ou contactez l'équipe Flouka.",
+      'إرسال البريد الإلكتروني غير مفعّل بعد. ادخل بكلمة المرور أو تواصل مع فريق Flouka.');
+  String get bBackToSignIn => _t('Retour à la connexion', 'العودة إلى تسجيل الدخول');
+  String get bShopName => _t('Nom de la boutique', 'اسم المتجر');
+  String get bDescription => _t('Description', 'الوصف');
+  String get bLogo => _t('Logo', 'الشعار');
+  String get bCover => _t('Image de couverture', 'صورة الغلاف');
+  String get bChooseImage => _t('Choisir une image', 'اختيار صورة');
+  String get bSave => _t('ENREGISTRER', 'حفظ');
+  String get bSaved => _t('Enregistré.', 'تم الحفظ.');
+  String get bInvalidUrl => _t('Lien invalide : utilisez une adresse qui commence par http:// ou https://.',
+      'رابط غير صالح: استعمل عنوانا يبدأ بـ http:// أو https://.');
+  String get bImageHelp => _t('JPG, PNG ou WebP, 5 Mo maximum.', 'JPG أو PNG أو WebP، 5 ميغابايت كحد أقصى.');
+  String get bProductsEmpty => _t("Aucun produit pour l'instant. Ajoutez votre premier produit.", 'لا توجد منتجات بعد. أضف منتجك الأول.');
+  String get bAddProduct => _t('AJOUTER UN PRODUIT', 'إضافة منتج');
+  String get bEditProduct => _t('Modifier le produit', 'تعديل المنتج');
+  String get bProductTitle => _t('Nom du produit', 'اسم المنتج');
+  String get bPrice => _t('Prix (DT)', 'السعر (د.ت)');
+  String get bCategory => _t('Catégorie', 'الفئة');
+  String get bChoose => _t('Choisir…', 'اختر…');
+  String get bProductLink => _t('Lien du produit sur votre site', 'رابط المنتج على موقعك');
+  String get bProductLinkHelp => _t('Les clients qui touchent ce produit sur Flouka arrivent sur cette page.',
+      'الزبائن الذين يلمسون هذا المنتج على Flouka يصلون إلى هذه الصفحة.');
+  String get bProductImage => _t('Photo du produit', 'صورة المنتج');
+  String get bImageRequired => _t('Ajoutez une photo du produit.', 'أضف صورة للمنتج.');
+  String get bEdit => _t('Modifier', 'تعديل');
+  String get bDelete => _t('Supprimer', 'حذف');
+  String get bConfirmDelete => _t('Supprimer ce produit ?', 'حذف هذا المنتج؟');
+  String get bNoLink => _t('Sans lien : le site de la boutique est utilisé.', 'بدون رابط: يُستعمل موقع المتجر.');
+  String get bError => _t('Une erreur est survenue. Réessayez.', 'حدث خطأ. أعد المحاولة.');
+  String get bCreatorsIntro => _t('Les créateurs qui recommandent vos produits.', 'صناع المحتوى الذين يوصون بمنتجاتك.');
+  String get bAutoApprove => _t('Valider automatiquement tous les créateurs', 'قبول جميع صناع المحتوى تلقائيًا');
+  String get bDefaultRate => _t('Commission par défaut (%)', 'العمولة الافتراضية (%)');
+  String get bNoRequests => _t('Aucune demande.', 'لا توجد طلبات.');
+  String get bApprove => _t('Valider', 'قبول');
+  String get bReject => _t('Refuser', 'رفض');
+  String get bStatusPending => _t('En attente', 'قيد الانتظار');
+  String get bStatusApproved => _t('Validé', 'مقبول');
+  String get bStatusRejected => _t('Refusé', 'مرفوض');
 }

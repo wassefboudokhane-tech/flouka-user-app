@@ -52,6 +52,7 @@ L’app lit l’API Laravel (`FLOUKA_API_BASE`, `https://api.flouka.app` par dé
 | Connexion | `user/social_login` (Google, Apple sur iOS), `user/send_email_code` + `user/check_email_code`, `refresh_token`, `user/get_profile`, `user/logout`, `user/delete_account` |
 | Espace créateur | `apply_as_creator`, `check_creator_handle`, `get_my_creator_profile`, `get_my_selection`, `remove_from_selection`, `reorder_selection`, `get_creator_dashboard`, `resolve_product_url`, `add_product_from_url`, `update_my_creator_avatar` |
 | Favoris, abonnements | `user/get_favorite_products`, `user/update_favorite`, `user/update_follow` |
+| Espace marque (compte vendeur, session séparée `flouka_vendor_token`) | `vendor/login`, `vendor/register` (e-mail obligatoire), `vendor/send_email_code` + `vendor/check_email_code` (OTP par e-mail, pas de SMS), `vendor/get_brand_shop`, `vendor/update_brand_shop`, `vendor/get_vendor_products`, `vendor/create_product`, `vendor/update_product`, `vendor/delete_product`, `vendor/get_creator_program`, `vendor/update_creator_program`, `vendor/get_creator_product_requests`, `vendor/review_creator_product` |
 
 Liens `https://flouka.app/shop/{id}?creator=x` (produit), `/shop?category=x` et `/vendors/{id}` ouvrent le bon écran.
 

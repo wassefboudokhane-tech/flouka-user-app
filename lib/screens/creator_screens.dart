@@ -48,8 +48,7 @@ String _apiMessage(Object e, String fallback) => e is ApiException && e.message 
 
 /// Google, Apple (iOS) or a 6-digit code sent by e-mail, like the website. No SMS.
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key, this.brand = false, this.shopper = false});
-  final bool brand;
+  const AuthScreen({super.key, this.shopper = false});
   /// Opened from Favoris: sign in and come back, no creator onboarding.
   final bool shopper;
 
@@ -58,18 +57,12 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  late int role; // 0 creator, 1 brand
+  int role = 0; // 0 creator; choosing "brand" opens the brand sign-in
   final email = TextEditingController();
   final otp = List.generate(6, (_) => TextEditingController());
   String? error;
   bool codeSent = false;
   bool busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    role = widget.brand ? 1 : 0;
-  }
 
   @override
   void dispose() {
@@ -80,11 +73,7 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
-  AccountRole get _role => widget.shopper
-      ? AccountRole.shopper
-      : role == 1
-          ? AccountRole.brand
-          : AccountRole.creator;
+  AccountRole get _role => widget.shopper ? AccountRole.shopper : AccountRole.creator;
 
   Future<void> _done(FloukaState st) async {
     if (!mounted) return;
@@ -96,7 +85,6 @@ class _AuthScreenState extends State<AuthScreen> {
           context.go('/');
         }
       case AccountRole.brand:
-        context.go('/brand/onboarding');
       case AccountRole.creator:
         context.go(st.creator != null ? '/studio' : '/onboarding');
     }
@@ -224,7 +212,11 @@ class _AuthScreenState extends State<AuthScreen> {
             Center(child: FkMuted(l.loginHintNoPassword, size: 12)),
             const SizedBox(height: 16),
             if (!widget.shopper) ...[
-              FkChips(items: [l.roleCreator, l.roleBrand], active: role, onSelect: (i) => setState(() => role = i)),
+              FkChips(
+                items: [l.roleCreator, l.roleBrand],
+                active: role,
+                onSelect: (i) => i == 1 ? context.go('/brand/auth') : setState(() => role = i),
+              ),
               const SizedBox(height: 16),
             ],
             FkBtn(label: l.continueGoogle, onTap: busy ? null : _google),

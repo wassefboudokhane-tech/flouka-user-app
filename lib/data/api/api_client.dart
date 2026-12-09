@@ -27,7 +27,10 @@ abstract class TokenStore {
 }
 
 class PrefsTokenStore implements TokenStore {
-  static const key = 'flouka_token';
+  const PrefsTokenStore([this.key = 'flouka_token']);
+
+  /// `flouka_token` for the shopper, `flouka_vendor_token` for the brand.
+  final String key;
 
   @override
   Future<String?> read() async => (await SharedPreferences.getInstance()).getString(key);
@@ -71,12 +74,15 @@ class ApiClient {
     required this.tokens,
     http.Client? httpClient,
     String Function()? lang,
+    this.refreshable = true,
   })  : base = normalizeBase(base),
         _http = httpClient ?? http.Client(),
         _lang = lang ?? (() => 'fr');
 
   final String base;
   final TokenStore tokens;
+  /// Shopper tokens are refreshed on a 401; brand (vendor) sessions just end.
+  final bool refreshable;
   final http.Client _http;
   final String Function() _lang;
 
@@ -161,7 +167,8 @@ class ApiClient {
   Future<Map<String, Object?>> _send(Future<http.Response> Function() call, bool auth, String path) async {
     var res = await call();
     var json = _decode(res);
-    final canRetry = auth && !path.contains('refresh_token');
+    if (auth && !refreshable && _unauthorized(res, json)) await tokens.write(null);
+    final canRetry = auth && refreshable && !path.contains('refresh_token');
     if (canRetry && _unauthorized(res, json) && await _refresh()) {
       res = await call();
       json = _decode(res);

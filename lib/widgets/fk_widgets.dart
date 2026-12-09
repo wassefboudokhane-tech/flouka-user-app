@@ -694,10 +694,10 @@ class FkPillBar extends StatelessWidget {
         roundFilled = true;
       case FkShellKind.brand:
         icons = [FkIconKind.home, FkIconKind.shop, FkIconKind.user];
-        labels = [l.navHome, l.navProducts, l.navCreators];
+        labels = [l.bTabShop, l.navProducts, l.navCreators];
         routes = ['/marque-studio', '/marque-studio/produits', '/marque-studio/createurs'];
         round = FkIconKind.plus;
-        roundRoute = '/brand/onboarding';
+        roundRoute = '/marque-studio/produits/nouveau';
         roundFilled = true;
     }
     return Padding(

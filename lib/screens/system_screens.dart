@@ -139,7 +139,7 @@ class MenuScreen extends StatelessWidget {
             else
               FkListRow(title: l.createShop, onTap: () => context.push(st.signedIn ? '/onboarding' : '/auth')),
             if (!st.signedIn) FkListRow(title: l.signInCta, onTap: () => context.push('/auth?role=shopper')),
-            FkListRow(title: l.iAmBrand, onTap: () => context.push('/auth?role=brand')),
+            FkListRow(title: l.iAmBrand, onTap: () => context.push(st.brandSignedIn ? '/marque-studio' : '/brand/auth')),
             FkListRow(title: l.howItWorks, onTap: () => context.push('/legal/how')),
             FkListRow(title: l.privacy, onTap: () => context.push('/legal/privacy')),
             FkListRow(title: l.terms, onTap: () => context.push('/legal/terms')),
